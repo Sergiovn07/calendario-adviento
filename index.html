@@ -169,6 +169,31 @@
       animation: modalIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
+    /* Contenedor Multimedia: centra fotos y videos sin recortarlos nunca */
+    .media-container {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative;
+      padding: 6px;
+    }
+
+    .media-container img,
+    .media-container video {
+      max-width: 100%;
+      max-height: 55dvh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+      border-radius: 12px;
+    }
+
     /* Diseño de Cupón / Vale Dorado con muescas laterales */
     .golden-ticket {
       position: relative;
@@ -286,7 +311,7 @@
 
   <!-- Modal del Regalo del Día -->
   <div id="giftModal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md" role="dialog" aria-modal="true">
-    <div id="modalCard" class="relative w-full max-w-md max-h-[86dvh] bg-gradient-to-b from-wine-900 to-wine-950 border border-champagne-300/40 rounded-3xl shadow-2xl overflow-hidden flex flex-col">
+    <div id="modalCard" class="relative w-full max-w-md max-h-[88dvh] bg-gradient-to-b from-wine-900 to-wine-950 border border-champagne-300/40 rounded-3xl shadow-2xl overflow-hidden flex flex-col">
 
       <!-- Cabecera fija del modal -->
       <div class="flex items-center justify-between px-5 py-4 border-b border-white/10 bg-white/[0.02]">
@@ -303,11 +328,11 @@
       </div>
 
       <!-- Cuerpo con scroll fluido -->
-      <div class="p-5 overflow-y-auto modal-scroll space-y-5">
+      <div class="p-5 overflow-y-auto modal-scroll space-y-4">
 
-        <!-- Contenedor Multimedia (Foto, Video o Audio) -->
-        <div id="modalMediaContainer" class="hidden rounded-2xl overflow-hidden border border-champagne-300/25 bg-black/30">
-          <!-- Se inyecta dinámicamente img, video o audio -->
+        <!-- Contenedor Multimedia (Foto, Video o Audio) sin recorte -->
+        <div id="modalMediaContainer" class="media-container hidden border border-champagne-300/25">
+          <!-- Se inyecta dinámicamente img (con spinner), video o audio -->
         </div>
 
         <!-- Carta / Mensaje Romántico -->
@@ -489,310 +514,4 @@
       gridEl.innerHTML = '';
 
       for (let day = 1; day <= 24; day++) {
-        const isOpened = state.openedDays.includes(day) && day <= state.diaActual;
-        const isAvailable = day <= state.diaActual && !isOpened;
-        const isLocked = day > state.diaActual;
-        const icon = DOOR_ICONS[day - 1] || '🎁';
-
-        const card = document.createElement('button');
-        card.type = 'button';
-        card.dataset.day = day;
-        card.setAttribute('aria-label', `Día ${day}`);
-        card.className = `door-card relative aspect-square rounded-2xl border p-3 flex flex-col items-center justify-between text-center focus:outline-none ${
-          isOpened ? 'door-opened' : isAvailable ? 'door-available' : 'door-locked'
-        }`;
-
-        // Indicador superior derecho según estado
-        let statusBadge = '';
-        if (isOpened) {
-          statusBadge = `<span class="absolute top-2 right-2 text-[11px] text-champagne-300" title="Abierto">💛</span>`;
-        } else if (isAvailable) {
-          statusBadge = `<span class="absolute top-2 right-2 flex h-2.5 w-2.5"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-champagne-300 opacity-75"></span><span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-champagne-400"></span></span>`;
-        } else {
-          statusBadge = `<span class="absolute top-2 right-2 text-[11px] opacity-45">🔒</span>`;
-        }
-
-        card.innerHTML = `
-          ${statusBadge}
-          <span class="font-serif text-2xl sm:text-3xl font-semibold leading-none mt-1 ${
-            isLocked ? 'text-white/40' : isAvailable ? 'text-champagne-100' : 'text-champagne-200/90'
-          }">${day}</span>
-
-          <span class="text-2xl sm:text-3xl my-auto transition-transform ${
-            isLocked ? 'opacity-30 grayscale' : 'opacity-100'
-          }">${icon}</span>
-
-          <span class="text-[10px] tracking-wider uppercase font-medium ${
-            isOpened ? 'text-champagne-300/80' : isAvailable ? 'text-roseblush-200' : 'text-white/30'
-          }">
-            ${isOpened ? 'Abierto' : isAvailable ? '¡Ábreme!' : 'Pronto'}
-          </span>
-        `;
-
-        card.addEventListener('click', () => handleDoorClick(day, card));
-        gridEl.appendChild(card);
-      }
-
-      updateProgress();
-    }
-
-    function updateProgress() {
-      const validOpened = state.openedDays.filter(d => d <= state.diaActual).length;
-      const pct = Math.round((validOpened / 24) * 100);
-      progressTextEl.textContent = `${validOpened} de 24 abiertos`;
-      progressBarEl.style.width = `${pct}%`;
-    }
-
-    /* =======================================================================
-     * INTERACCIÓN AL TOCAR UNA PUERTA
-     * ======================================================================= */
-    function handleDoorClick(day, cardEl) {
-      // Puerta futura: vibración shake + mensaje tierno
-      if (day > state.diaActual) {
-        cardEl.classList.remove('animate-shake');
-        void cardEl.offsetWidth; // Reinicia animación CSS
-        cardEl.classList.add('animate-shake');
-        const msg = LOCKED_MESSAGES[day % LOCKED_MESSAGES.length];
-        showToast(msg);
-        return;
-      }
-
-      // Puerta disponible o ya abierta
-      const isFirstTime = !state.openedDays.includes(day);
-      const regalo = state.regalosMap[day] || {
-        dia: day,
-        titulo: `Sorpresa del Día ${day}`,
-        mensaje: 'Tu sorpresa de hoy se está preparando con muchísimo amor ✨\n\nVuelve a asomarte en un ratito, mi vida ♥',
-        tipoMedia: 'ninguno',
-        urlMedia: '',
-        vale: ''
-      };
-
-      if (isFirstTime) {
-        cardEl.classList.add('animate-open');
-        state.openedDays.push(day);
-        saveOpenedDays();
-        registrarApertura(day);
-        launchHeartConfetti();
-
-        setTimeout(() => {
-          renderCalendar();
-          openGiftModal(regalo);
-        }, 320);
-      } else {
-        openGiftModal(regalo);
-      }
-    }
-
-    /* =======================================================================
-     * MODAL DEL REGALO
-     * ======================================================================= */
-    function openGiftModal(data) {
-      const dayNum = Number(data.dia);
-      modalIconEl.textContent = DOOR_ICONS[dayNum - 1] || '🎁';
-      modalDayBadgeEl.textContent = `Día ${dayNum} de 24`;
-      modalTitleEl.textContent = data.titulo || `Regalo del Día ${dayNum}`;
-      modalMessageEl.textContent = data.mensaje || '';
-
-      // Renderizar multimedia según tipoMedia
-      modalMediaEl.innerHTML = '';
-      const tipo = (data.tipoMedia || 'ninguno').toLowerCase().trim();
-      const url = (data.urlMedia || '').trim();
-
-      if (url && tipo === 'foto') {
-        modalMediaEl.classList.remove('hidden');
-        const img = document.createElement('img');
-        img.src = url;
-        img.alt = data.titulo || 'Recuerdo especial';
-        img.className = 'w-full max-h-72 object-cover rounded-2xl block';
-        img.onerror = () => {
-          img.src = 'https://placehold.co/600x400/320b14/f5e6be?text=Foto+con+Amor+%E2%99%A5';
-        };
-        modalMediaEl.appendChild(img);
-      } else if (url && tipo === 'video') {
-        modalMediaEl.classList.remove('hidden');
-        // playsinline evita que Safari iOS fuerce pantalla completa bruscamente
-        modalMediaEl.innerHTML = `
-          <video controls playsinline preload="metadata" class="w-full max-h-72 bg-black rounded-2xl block">
-            <source src="${url}" />
-            Tu navegador no soporta la reproducción de video.
-          </video>
-        `;
-      } else if (url && tipo === 'audio') {
-        modalMediaEl.classList.remove('hidden');
-        modalMediaEl.innerHTML = `
-          <div class="p-4 flex flex-col items-center gap-2.5 bg-white/5 rounded-2xl">
-            <span class="text-xs text-champagne-200 font-medium">🎵 Dale play para escuchar</span>
-            <audio controls class="w-full">
-              <source src="${url}" />
-            </audio>
-          </div>
-        `;
-      } else {
-        modalMediaEl.classList.add('hidden');
-      }
-
-      // Renderizar Vale / Cupón dorado si existe
-      if (data.vale && data.vale.trim() !== '') {
-        modalVoucherTextEl.textContent = data.vale.trim();
-        modalVoucherContainerEl.classList.remove('hidden');
-      } else {
-        modalVoucherContainerEl.classList.add('hidden');
-      }
-
-      modalEl.classList.remove('hidden');
-      modalEl.classList.add('flex');
-      modalCardEl.classList.remove('modal-card-enter');
-      void modalCardEl.offsetWidth;
-      modalCardEl.classList.add('modal-card-enter');
-      document.body.style.overflow = 'hidden';
-    }
-
-    function closeGiftModal() {
-      // Pausar cualquier video o audio al cerrar
-      const media = modalMediaEl.querySelectorAll('video, audio');
-      media.forEach(m => m.pause());
-
-      modalEl.classList.add('hidden');
-      modalEl.classList.remove('flex');
-      document.body.style.overflow = '';
-    }
-
-    document.getElementById('closeModalBtn').addEventListener('click', closeGiftModal);
-    document.getElementById('modalActionBtn').addEventListener('click', closeGiftModal);
-    modalEl.addEventListener('click', (e) => {
-      if (e.target === modalEl) closeGiftModal();
-    });
-
-    /* =======================================================================
-     * TOAST NOTIFICATION
-     * ======================================================================= */
-    function showToast(message) {
-      toastMsgEl.textContent = message;
-      toastEl.classList.remove('opacity-0', 'translate-y-4');
-      toastEl.classList.add('opacity-100', 'translate-y-0');
-
-      clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => {
-        toastEl.classList.add('opacity-0', 'translate-y-4');
-        toastEl.classList.remove('opacity-100', 'translate-y-0');
-      }, 2600);
-    }
-
-    /* =======================================================================
-     * PARTÍCULAS FLOTANTES DE FONDO (CORAZONES Y DESTELLOS DORADOS)
-     * ======================================================================= */
-    function initBackgroundParticles() {
-      const canvas = document.getElementById('bgParticles');
-      const ctx = canvas.getContext('2d');
-      let width, height;
-      const particles = [];
-      const count = 26;
-
-      function resize() {
-        width = canvas.width = window.innerWidth;
-        height = canvas.height = window.innerHeight;
-      }
-      window.addEventListener('resize', resize);
-      resize();
-
-      for (let i = 0; i < count; i++) {
-        particles.push({
-          x: Math.random() * width,
-          y: Math.random() * height,
-          size: Math.random() * 8 + 6,
-          speedY: Math.random() * 0.35 + 0.12,
-          speedX: (Math.random() - 0.5) * 0.2,
-          opacity: Math.random() * 0.35 + 0.1,
-          type: Math.random() > 0.55 ? '♥' : '✦',
-          color: Math.random() > 0.5 ? '#e8cc84' : '#f9c2d0'
-        });
-      }
-
-      function animate() {
-        ctx.clearRect(0, 0, width, height);
-        particles.forEach(p => {
-          p.y -= p.speedY;
-          p.x += p.speedX;
-          if (p.y < -20) {
-            p.y = height + 20;
-            p.x = Math.random() * width;
-          }
-          ctx.globalAlpha = p.opacity;
-          ctx.fillStyle = p.color;
-          ctx.font = `${p.size}px serif`;
-          ctx.fillText(p.type, p.x, p.y);
-        });
-        requestAnimationFrame(animate);
-      }
-      animate();
-    }
-
-    /* =======================================================================
-     * CONFETI DE CORAZONES AL ABRIR UN REGALO
-     * ======================================================================= */
-    function launchHeartConfetti() {
-      const canvas = document.getElementById('confettiCanvas');
-      const ctx = canvas.getContext('2d');
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-
-      const pieces = [];
-      const symbols = ['♥', '✨', '🌸', '💛'];
-      const colors = ['#f9c2d0', '#e8cc84', '#fff5f7', '#d4af37'];
-
-      for (let i = 0; i < 42; i++) {
-        const angle = Math.random() * Math.PI * 2;
-        const velocity = Math.random() * 6 + 3;
-        pieces.push({
-          x: canvas.width / 2,
-          y: canvas.height / 2,
-          vx: Math.cos(angle) * velocity,
-          vy: Math.sin(angle) * velocity - 3,
-          gravity: 0.16,
-          size: Math.random() * 14 + 10,
-          symbol: symbols[Math.floor(Math.random() * symbols.length)],
-          color: colors[Math.floor(Math.random() * colors.length)],
-          alpha: 1,
-          rotation: Math.random() * 360,
-          vRot: (Math.random() - 0.5) * 8
-        });
-      }
-
-      function frame() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        let alive = false;
-
-        pieces.forEach(p => {
-          if (p.alpha <= 0) return;
-          alive = true;
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vy += p.gravity;
-          p.alpha -= 0.016;
-          p.rotation += p.vRot;
-
-          ctx.save();
-          ctx.globalAlpha = Math.max(0, p.alpha);
-          ctx.translate(p.x, p.y);
-          ctx.rotate((p.rotation * Math.PI) / 180);
-          ctx.fillStyle = p.color;
-          ctx.font = `${p.size}px serif`;
-          ctx.fillText(p.symbol, -p.size / 2, p.size / 2);
-          ctx.restore();
-        });
-
-        if (alive) {
-          requestAnimationFrame(frame);
-        } else {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-        }
-      }
-      frame();
-    }
-
-    // Iniciar al cargar el documento
-    window.addEventListener('DOMContentLoaded', init);
-  </script>
-</body>
-</html>
+        const isOpened = state.openedDays.inc
