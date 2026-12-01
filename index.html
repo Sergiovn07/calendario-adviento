@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <!-- viewport-fit=cover asegura que el fondo cubra toda la pantalla del iPhone 17 (Dynamic Island y barra inferior) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>24 Días Contigo ✨</title>
+
+  <!-- Google Fonts: Playfair Display (elegante) + Plus Jakarta Sans (limpia y moderna) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Playfair Display"', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            wine: {
+              950: '#1f070c',
+              900: '#320b14',
+              800: '#4a1120',
+              700: '#6b1a2e',
+            },
+            roseblush: {
+              100: '#fff5f7',
+              200: '#fde2e8',
+              300: '#f9c2d0',
+              400: '#f29cb2',
+            },
+            champagne: {
+              100: '#fcf8eb',
+              200: '#f5e6be',
+              300: '#e8cc84',
+              400: '#d4af37',
+              500: '#b89124',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Optimizaciones nativas para iOS Safari / iPhone 17 */
+    :root {
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background-color: #1f070c;
+      color: #fff8f0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+      overscroll-behavior-y: none;
+    }
+
+    /* Fondo romántico degradado con luz ambiental cálida */
+    .bg-romantic {
+      background:
+        radial-gradient(circle at 15% 10%, rgba(242, 156, 178, 0.18) 0%, transparent 45%),
+        radial-gradient(circle at 85% 25%, rgba(212, 175, 55, 0.14) 0%, transparent 40%),
+        radial-gradient(circle at 50% 85%, rgba(107, 26, 46, 0.45) 0%, transparent 60%),
+        linear-gradient(165deg, #2b0912 0%, #3d0e1a 45%, #1c050a 100%);
+    }
+
+    /* Contenedor con respeto a zonas seguras del iPhone */
+    .safe-container {
+      padding-top: calc(1.5rem + var(--safe-top));
+      padding-bottom: calc(2rem + var(--safe-bottom));
+    }
+
+    /* Brillo dorado pulsante para puertas disponibles hoy */
+    @keyframes pulseGold {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(232, 204, 132, 0.45), 0 8px 24px -6px rgba(212, 175, 55, 0.35);
+        border-color: rgba(232, 204, 132, 0.85);
+      }
+      50% {
+        box-shadow: 0 0 0 8px rgba(232, 204, 132, 0), 0 10px 28px -4px rgba(242, 156, 178, 0.55);
+        border-color: rgba(249, 194, 208, 1);
+      }
+    }
+
+    .door-available {
+      animation: pulseGold 2.4s infinite ease-in-out;
+      background: linear-gradient(145deg, rgba(107, 26, 46, 0.85) 0%, rgba(74, 17, 32, 0.92) 100%);
+    }
+
+    /* Estado abierto */
+    .door-opened {
+      background: linear-gradient(145deg, rgba(252, 248, 235, 0.14) 0%, rgba(249, 194, 208, 0.08) 100%);
+      border-color: rgba(232, 204, 132, 0.45);
+    }
+
+    /* Estado bloqueado (efecto cristal esmerilado) */
+    .door-locked {
+      background: rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+
+    /* Interacción táctil nativa sin depender de :hover */
+    .door-card {
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .door-card:active {
+      transform: scale(0.93);
+    }
+
+    /* Animación Shake para puertas bloqueadas */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px) rotate(-1.5deg); }
+      40% { transform: translateX(6px) rotate(1.5deg); }
+      60% { transform: translateX(-4px) rotate(-1deg); }
+      80% { transform: translateX(4px) rotate(1deg); }
+    }
+
+    .animate-shake {
+      animation: shake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    /* Animación de apertura 3D suave */
+    @keyframes doorPop {
+      0% { transform: scale(1) rotateY(0deg); }
+      45% { transform: scale(1.08) rotateY(-18deg); }
+      100% { transform: scale(1) rotateY(0deg); }
+    }
+
+    .animate-open {
+      animation: doorPop 0.45s ease-out;
+    }
+
+    /* Animación de entrada del Modal */
+    @keyframes modalIn {
+      from {
+        opacity: 0;
+        transform: translateY(24px) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .modal-card-enter {
+      animation: modalIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Diseño de Cupón / Vale Dorado con muescas laterales */
+    .golden-ticket {
+      position: relative;
+      background: linear-gradient(135deg, #fcf8eb 0%, #f5e6be 50%, #e8cc84 100%);
+      color: #320b14;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px -8px rgba(212, 175, 55, 0.45);
+    }
+
+    .golden-ticket::before,
+    .golden-ticket::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 22px;
+      height: 22px;
+      background-color: #26070f;
+      border-radius: 50%;
+      transform: translateY(-50%);
+    }
+
+    .golden-ticket::before { left: -11px; }
+    .golden-ticket::after { right: -11px; }
+
+    /* Scroll fluido en iOS dentro del modal */
+    .modal-scroll {
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .modal-scroll::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+</head>
+<body class="bg-romantic relative">
+
+  <!-- Canvas de partículas flotantes sutiles (corazones y destellos) -->
+  <canvas id="bgParticles" class="fixed inset-0 pointer-events-none z-0"></canvas>
+
+  <!-- Canvas de confeti de corazones al abrir un regalo -->
+  <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+  <!-- Pantalla de carga elegante (visible mientras se conecta a Google Apps Script) -->
+  <div id="appLoader" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-wine-950/95 backdrop-blur-md transition-opacity duration-500">
+    <div class="relative flex items-center justify-center mb-4">
+      <div class="w-16 h-16 rounded-full border-2 border-champagne-300/25 border-t-champagne-300 animate-spin"></div>
+      <span class="absolute text-2xl animate-pulse">✨</span>
+    </div>
+    <p class="font-serif text-xl text-champagne-100 tracking-wide">Preparando tus sorpresas...</p>
+    <p class="text-xs text-roseblush-300/80 mt-1.5">Un segundito, mi amor ♥</p>
+  </div>
+
+  <!-- Contenido Principal -->
+  <main class="relative z-10 max-w-2xl mx-auto px-4 sm:px-6 safe-container min-h-[100dvh] flex flex-col">
+
+    <!-- Encabezado -->
+    <header class="text-center mb-7">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/5 border border-champagne-300/30 text-champagne-200 text-xs font-medium tracking-wider uppercase mb-3">
+        <span>🎄</span>
+        <span>Calendario de Adviento</span>
+        <span>✨</span>
+      </div>
+
+      <h1 class="font-serif text-4xl sm:text-5xl font-semibold text-transparent bg-clip-text bg-gradient-to-r from-champagne-100 via-roseblush-200 to-champagne-300 tracking-tight leading-tight">
+        24 Días Contigo
+      </h1>
+
+      <p class="text-roseblush-200/85 text-sm sm:text-base mt-2 max-w-md mx-auto leading-relaxed">
+        Cada día guarda un pequeño pedacito de lo mucho que te quiero. Abre una puerta cada mañana.
+      </p>
+
+      <!-- Barra de Progreso -->
+      <div class="mt-5 max-w-sm mx-auto bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-3.5 shadow-lg">
+        <div class="flex items-center justify-between text-xs mb-2">
+          <span class="text-champagne-200 font-medium flex items-center gap-1.5">
+            <span>🎁</span> Progreso de regalos
+          </span>
+          <span id="progressText" class="text-roseblush-200 font-semibold">0 de 24 abiertos</span>
+        </div>
+        <div class="w-full h-2 bg-wine-950/80 rounded-full overflow-hidden border border-white/5">
+          <div id="progressBar" class="h-full bg-gradient-to-r from-roseblush-400 via-champagne-300 to-champagne-400 rounded-full transition-all duration-700 ease-out" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- Aviso de error de conexión con botón de reintento (oculto por defecto) -->
+      <div id="errorBanner" class="hidden mt-4 max-w-sm mx-auto bg-roseblush-400/15 border border-roseblush-300/35 rounded-2xl p-3.5 text-center">
+        <p class="text-xs text-roseblush-100 mb-2">No pudimos conectar con tus sorpresas en este momento.</p>
+        <button id="retryBtn" type="button" class="text-xs font-semibold bg-champagne-300 text-wine-950 px-4 py-2 rounded-xl active:scale-95 transition-transform">
+          Reintentar conexión
+        </button>
+      </div>
+    </header>
+
+    <!-- Cuadrícula de 24 Puertas -->
+    <section aria-label="Calendario de 24 días" class="flex-1">
+      <div id="calendarGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-3 sm:gap-4">
+        <!-- Las 24 puertas se generan dinámicamente con JS -->
+      </div>
+    </section>
+
+    <!-- Pie de página -->
+    <footer class="mt-10 pt-5 border-t border-white/10 text-center">
+      <p class="font-serif italic text-roseblush-300/75 text-sm">
+        Hecho especialmente para ti ♥
+      </p>
+    </footer>
+  </main>
+
+  <!-- Toast de mensaje tierno (para puertas bloqueadas o avisos) -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-4 w-[90%] max-w-sm">
+    <div class="bg-wine-900/95 backdrop-blur-md border border-champagne-300/50 text-champagne-100 text-sm text-center py-3 px-4 rounded-2xl shadow-2xl flex items-center justify-center gap-2">
+      <span id="toastMessage">Aún no es momento, paciencia mi amor ✨</span>
+    </div>
+  </div>
+
+  <!-- Modal del Regalo del Día -->
+  <div id="giftModal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md" role="dialog" aria-modal="true">
+    <div id="modalCard" class="relative w-full max-w-md max-h-[86dvh] bg-gradient-to-b from-wine-900 to-wine-950 border border-champagne-300/40 rounded-3xl shadow-2xl overflow-hidden flex flex-col">
+
+      <!-- Cabecera fija del modal -->
+      <div class="flex items-center justify-between px-5 py-4 border-b border-white/10 bg-white/[0.02]">
+        <div class="flex items-center gap-2.5">
+          <span id="modalIcon" class="text-2xl">💌</span>
+          <div>
+            <span id="modalDayBadge" class="text-[11px] uppercase tracking-widest text-champagne-300 font-semibold block">Día 1</span>
+            <h2 id="modalTitle" class="font-serif text-lg sm:text-xl text-champagne-100 font-semibold leading-tight">Título del regalo</h2>
+          </div>
+        </div>
+        <button id="closeModalBtn" type="button" aria-label="Cerrar" class="w-10 h-10 rounded-full bg-white/10 active:bg-white/20 flex items-center justify-center text-champagne-100 text-lg transition-colors">
+          ✕
+        </button>
+      </div>
+
+      <!-- Cuerpo con scroll fluido -->
+      <div class="p-5 overflow-y-auto modal-scroll space-y-5">
+
+        <!-- Contenedor Multimedia (Foto, Video o Audio) -->
+        <div id="modalMediaContainer" class="hidden rounded-2xl overflow-hidden border border-champagne-300/25 bg-black/30">
+          <!-- Se inyecta dinámicamente img, video o audio -->
+        </div>
+
+        <!-- Carta / Mensaje Romántico -->
+        <div class="bg-white/[0.04] border border-white/10 rounded-2xl p-4 sm:p-5">
+          <p id="modalMessage" class="text-roseblush-100/95 text-sm sm:text-[15px] leading-relaxed whitespace-pre-line font-normal"></p>
+        </div>
+
+        <!-- Tarjeta opcional de Vale / Cupón Dorado -->
+        <div id="modalVoucherContainer" class="hidden pt-1">
+          <div class="golden-ticket p-4 sm:p-5 text-center">
+            <div class="border-2 border-dashed border-wine-800/40 rounded-xl p-3.5">
+              <span class="text-[10px] uppercase tracking-[0.2em] font-bold text-wine-700 block mb-1">✨ Vale Especial ✨</span>
+              <p id="modalVoucherText" class="font-serif text-lg font-bold text-wine-950 leading-snug"></p>
+              <span class="text-[11px] text-wine-800/80 mt-2 block">Canjeable cuando tú quieras ♥</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Pie del Modal -->
+      <div class="px-5 py-3.5 border-t border-white/10 bg-white/[0.02]">
+        <button id="modalActionBtn" type="button" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-champagne-400 to-champagne-300 text-wine-950 font-semibold text-sm shadow-lg active:scale-[0.98] transition-transform">
+          Guardar en mi corazón ♥
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * CONEXIÓN A GOOGLE APPS SCRIPT (PRODUCCIÓN)
+     *************************************************************************/
+    const API_URL = "https://script.google.com/macros/s/AKfycbzpUiF2dhs-dmnplG8eWrSP1LSpjkamKQcsPheHAFMSRKrVdKNK259I9sSkSgDrTL17/exec";
+
+    // Clave en localStorage para recordar qué puertas ya abrió en su iPhone
+    const STORAGE_KEY = "calendario_adviento_abiertos_prod_v1";
+
+    // 24 iconos navideños y románticos (uno para cada puerta)
+    const DOOR_ICONS = [
+      '💌', '🎄', '✨', '🎵', '📸', '☕',
+      '🌙', '🎁', '🍓', '🧸', '💫', '🥂',
+      '❄️', '🌹', '🕯️', '🍫', '🦋', '🎟️',
+      '🌟', '🍷', '💍', '🎀', '🔔', '❤️'
+    ];
+
+    // Mensajes tiernos aleatorios cuando intenta abrir una puerta futura
+    const LOCKED_MESSAGES = [
+      'Aún no es momento, paciencia mi amor ✨',
+      'Shhh... esta sorpresa todavía se está cocinando ♥',
+      '¡Trampa detectada! Espera a que llegue el día 😉',
+      'Un poquito más de paciencia, valdrá la pena 🌙',
+      'Todavía no se puede abrir esta puertita 🎁'
+    ];
+
+    // Estado de la aplicación
+    const state = {
+      diaActual: 0,
+      openedDays: [],
+      regalosMap: {}
+    };
+
+    // Referencias al DOM
+    const gridEl = document.getElementById('calendarGrid');
+    const progressTextEl = document.getElementById('progressText');
+    const progressBarEl = document.getElementById('progressBar');
+    const loaderEl = document.getElementById('appLoader');
+    const errorBannerEl = document.getElementById('errorBanner');
+    const retryBtn = document.getElementById('retryBtn');
+    const toastEl = document.getElementById('toast');
+    const toastMsgEl = document.getElementById('toastMessage');
+
+    // Referencias del Modal
+    const modalEl = document.getElementById('giftModal');
+    const modalCardEl = document.getElementById('modalCard');
+    const modalIconEl = document.getElementById('modalIcon');
+    const modalDayBadgeEl = document.getElementById('modalDayBadge');
+    const modalTitleEl = document.getElementById('modalTitle');
+    const modalMessageEl = document.getElementById('modalMessage');
+    const modalMediaEl = document.getElementById('modalMediaContainer');
+    const modalVoucherContainerEl = document.getElementById('modalVoucherContainer');
+    const modalVoucherTextEl = document.getElementById('modalVoucherText');
+
+    let toastTimeout = null;
+
+    /* =======================================================================
+     * INICIALIZACIÓN
+     * ======================================================================= */
+    async function init() {
+      loadOpenedDays();
+      initBackgroundParticles();
+      await fetchCalendarData();
+    }
+
+    function loadOpenedDays() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) state.openedDays = parsed;
+        }
+      } catch (e) {
+        state.openedDays = [];
+      }
+    }
+
+    function saveOpenedDays() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.openedDays));
+      } catch (e) {
+        // Ignorar si Safari está en modo privado estricto
+      }
+    }
+
+    /* =======================================================================
+     * CONEXIÓN GET / POST CON GOOGLE APPS SCRIPT
+     * ======================================================================= */
+    async function fetchCalendarData() {
+      loaderEl.classList.remove('hidden', 'opacity-0');
+      errorBannerEl.classList.add('hidden');
+
+      try {
+        const response = await fetch(API_URL, { method: 'GET' });
+        if (!response.ok) throw new Error('Error HTTP ' + response.status);
+
+        const data = await response.json();
+        if (!data || !data.ok) {
+          throw new Error(data && data.error ? data.error : 'Respuesta inválida del servidor');
+        }
+
+        state.diaActual = Number(data.diaActual) || 0;
+        state.regalosMap = {};
+
+        if (Array.isArray(data.regalos)) {
+          data.regalos.forEach(item => {
+            const numDia = Number(item.dia);
+            if (numDia >= 1 && numDia <= 24) {
+              state.regalosMap[numDia] = item;
+            }
+          });
+        }
+      } catch (error) {
+        console.error('Error al cargar el calendario:', error);
+        errorBannerEl.classList.remove('hidden');
+        showToast('Hubo un problemita de conexión. Toca Reintentar ✨');
+      } finally {
+        renderCalendar();
+        loaderEl.classList.add('opacity-0');
+        setTimeout(() => {
+          loaderEl.classList.add('hidden');
+        }, 450);
+      }
+    }
+
+    // Registra la apertura en Log_Aperturas usando text/plain para evitar bloqueos CORS en iOS Safari
+    function registrarApertura(numeroDia) {
+      try {
+        fetch(API_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'text/plain;charset=utf-8'
+          },
+          body: JSON.stringify({
+            dia: numeroDia,
+            dispositivo: navigator.userAgent
+          })
+        }).catch(err => console.warn('No se pudo registrar la apertura:', err));
+      } catch (e) {
+        console.warn('Error enviando registro:', e);
+      }
+    }
+
+    retryBtn.addEventListener('click', fetchCalendarData);
+
+    /* =======================================================================
+     * RENDERIZADO DE LAS 24 PUERTAS Y BARRA DE PROGRESO
+     * ======================================================================= */
+    function renderCalendar() {
+      gridEl.innerHTML = '';
+
+      for (let day = 1; day <= 24; day++) {
+        const isOpened = state.openedDays.includes(day) && day <= state.diaActual;
+        const isAvailable = day <= state.diaActual && !isOpened;
+        const isLocked = day > state.diaActual;
+        const icon = DOOR_ICONS[day - 1] || '🎁';
+
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.dataset.day = day;
+        card.setAttribute('aria-label', `Día ${day}`);
+        card.className = `door-card relative aspect-square rounded-2xl border p-3 flex flex-col items-center justify-between text-center focus:outline-none ${
+          isOpened ? 'door-opened' : isAvailable ? 'door-available' : 'door-locked'
+        }`;
+
+        // Indicador superior derecho según estado
+        let statusBadge = '';
+        if (isOpened) {
+          statusBadge = `<span class="absolute top-2 right-2 text-[11px] text-champagne-300" title="Abierto">💛</span>`;
+        } else if (isAvailable) {
+          statusBadge = `<span class="absolute top-2 right-2 flex h-2.5 w-2.5"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-champagne-300 opacity-75"></span><span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-champagne-400"></span></span>`;
+        } else {
+          statusBadge = `<span class="absolute top-2 right-2 text-[11px] opacity-45">🔒</span>`;
+        }
+
+        card.innerHTML = `
+          ${statusBadge}
+          <span class="font-serif text-2xl sm:text-3xl font-semibold leading-none mt-1 ${
+            isLocked ? 'text-white/40' : isAvailable ? 'text-champagne-100' : 'text-champagne-200/90'
+          }">${day}</span>
+
+          <span class="text-2xl sm:text-3xl my-auto transition-transform ${
+            isLocked ? 'opacity-30 grayscale' : 'opacity-100'
+          }">${icon}</span>
+
+          <span class="text-[10px] tracking-wider uppercase font-medium ${
+            isOpened ? 'text-champagne-300/80' : isAvailable ? 'text-roseblush-200' : 'text-white/30'
+          }">
+            ${isOpened ? 'Abierto' : isAvailable ? '¡Ábreme!' : 'Pronto'}
+          </span>
+        `;
+
+        card.addEventListener('click', () => handleDoorClick(day, card));
+        gridEl.appendChild(card);
+      }
+
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const validOpened = state.openedDays.filter(d => d <= state.diaActual).length;
+      const pct = Math.round((validOpened / 24) * 100);
+      progressTextEl.textContent = `${validOpened} de 24 abiertos`;
+      progressBarEl.style.width = `${pct}%`;
+    }
+
+    /* =======================================================================
+     * INTERACCIÓN AL TOCAR UNA PUERTA
+     * ======================================================================= */
+    function handleDoorClick(day, cardEl) {
+      // Puerta futura: vibración shake + mensaje tierno
+      if (day > state.diaActual) {
+        cardEl.classList.remove('animate-shake');
+        void cardEl.offsetWidth; // Reinicia animación CSS
+        cardEl.classList.add('animate-shake');
+        const msg = LOCKED_MESSAGES[day % LOCKED_MESSAGES.length];
+        showToast(msg);
+        return;
+      }
+
+      // Puerta disponible o ya abierta
+      const isFirstTime = !state.openedDays.includes(day);
+      const regalo = state.regalosMap[day] || {
+        dia: day,
+        titulo: `Sorpresa del Día ${day}`,
+        mensaje: 'Tu sorpresa de hoy se está preparando con muchísimo amor ✨\n\nVuelve a asomarte en un ratito, mi vida ♥',
+        tipoMedia: 'ninguno',
+        urlMedia: '',
+        vale: ''
+      };
+
+      if (isFirstTime) {
+        cardEl.classList.add('animate-open');
+        state.openedDays.push(day);
+        saveOpenedDays();
+        registrarApertura(day);
+        launchHeartConfetti();
+
+        setTimeout(() => {
+          renderCalendar();
+          openGiftModal(regalo);
+        }, 320);
+      } else {
+        openGiftModal(regalo);
+      }
+    }
+
+    /* =======================================================================
+     * MODAL DEL REGALO
+     * ======================================================================= */
+    function openGiftModal(data) {
+      const dayNum = Number(data.dia);
+      modalIconEl.textContent = DOOR_ICONS[dayNum - 1] || '🎁';
+      modalDayBadgeEl.textContent = `Día ${dayNum} de 24`;
+      modalTitleEl.textContent = data.titulo || `Regalo del Día ${dayNum}`;
+      modalMessageEl.textContent = data.mensaje || '';
+
+      // Renderizar multimedia según tipoMedia
+      modalMediaEl.innerHTML = '';
+      const tipo = (data.tipoMedia || 'ninguno').toLowerCase().trim();
+      const url = (data.urlMedia || '').trim();
+
+      if (url && tipo === 'foto') {
+        modalMediaEl.classList.remove('hidden');
+        const img = document.createElement('img');
+        img.src = url;
+        img.alt = data.titulo || 'Recuerdo especial';
+        img.className = 'w-full max-h-72 object-cover rounded-2xl block';
+        img.onerror = () => {
+          img.src = 'https://placehold.co/600x400/320b14/f5e6be?text=Foto+con+Amor+%E2%99%A5';
+        };
+        modalMediaEl.appendChild(img);
+      } else if (url && tipo === 'video') {
+        modalMediaEl.classList.remove('hidden');
+        // playsinline evita que Safari iOS fuerce pantalla completa bruscamente
+        modalMediaEl.innerHTML = `
+          <video controls playsinline preload="metadata" class="w-full max-h-72 bg-black rounded-2xl block">
+            <source src="${url}" />
+            Tu navegador no soporta la reproducción de video.
+          </video>
+        `;
+      } else if (url && tipo === 'audio') {
+        modalMediaEl.classList.remove('hidden');
+        modalMediaEl.innerHTML = `
+          <div class="p-4 flex flex-col items-center gap-2.5 bg-white/5 rounded-2xl">
+            <span class="text-xs text-champagne-200 font-medium">🎵 Dale play para escuchar</span>
+            <audio controls class="w-full">
+              <source src="${url}" />
+            </audio>
+          </div>
+        `;
+      } else {
+        modalMediaEl.classList.add('hidden');
+      }
+
+      // Renderizar Vale / Cupón dorado si existe
+      if (data.vale && data.vale.trim() !== '') {
+        modalVoucherTextEl.textContent = data.vale.trim();
+        modalVoucherContainerEl.classList.remove('hidden');
+      } else {
+        modalVoucherContainerEl.classList.add('hidden');
+      }
+
+      modalEl.classList.remove('hidden');
+      modalEl.classList.add('flex');
+      modalCardEl.classList.remove('modal-card-enter');
+      void modalCardEl.offsetWidth;
+      modalCardEl.classList.add('modal-card-enter');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeGiftModal() {
+      // Pausar cualquier video o audio al cerrar
+      const media = modalMediaEl.querySelectorAll('video, audio');
+      media.forEach(m => m.pause());
+
+      modalEl.classList.add('hidden');
+      modalEl.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    document.getElementById('closeModalBtn').addEventListener('click', closeGiftModal);
+    document.getElementById('modalActionBtn').addEventListener('click', closeGiftModal);
+    modalEl.addEventListener('click', (e) => {
+      if (e.target === modalEl) closeGiftModal();
+    });
+
+    /* =======================================================================
+     * TOAST NOTIFICATION
+     * ======================================================================= */
+    function showToast(message) {
+      toastMsgEl.textContent = message;
+      toastEl.classList.remove('opacity-0', 'translate-y-4');
+      toastEl.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toastEl.classList.add('opacity-0', 'translate-y-4');
+        toastEl.classList.remove('opacity-100', 'translate-y-0');
+      }, 2600);
+    }
+
+    /* =======================================================================
+     * PARTÍCULAS FLOTANTES DE FONDO (CORAZONES Y DESTELLOS DORADOS)
+     * ======================================================================= */
+    function initBackgroundParticles() {
+      const canvas = document.getElementById('bgParticles');
+      const ctx = canvas.getContext('2d');
+      let width, height;
+      const particles = [];
+      const count = 26;
+
+      function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          size: Math.random() * 8 + 6,
+          speedY: Math.random() * 0.35 + 0.12,
+          speedX: (Math.random() - 0.5) * 0.2,
+          opacity: Math.random() * 0.35 + 0.1,
+          type: Math.random() > 0.55 ? '♥' : '✦',
+          color: Math.random() > 0.5 ? '#e8cc84' : '#f9c2d0'
+        });
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, width, height);
+        particles.forEach(p => {
+          p.y -= p.speedY;
+          p.x += p.speedX;
+          if (p.y < -20) {
+            p.y = height + 20;
+            p.x = Math.random() * width;
+          }
+          ctx.globalAlpha = p.opacity;
+          ctx.fillStyle = p.color;
+          ctx.font = `${p.size}px serif`;
+          ctx.fillText(p.type, p.x, p.y);
+        });
+        requestAnimationFrame(animate);
+      }
+      animate();
+    }
+
+    /* =======================================================================
+     * CONFETI DE CORAZONES AL ABRIR UN REGALO
+     * ======================================================================= */
+    function launchHeartConfetti() {
+      const canvas = document.getElementById('confettiCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const pieces = [];
+      const symbols = ['♥', '✨', '🌸', '💛'];
+      const colors = ['#f9c2d0', '#e8cc84', '#fff5f7', '#d4af37'];
+
+      for (let i = 0; i < 42; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const velocity = Math.random() * 6 + 3;
+        pieces.push({
+          x: canvas.width / 2,
+          y: canvas.height / 2,
+          vx: Math.cos(angle) * velocity,
+          vy: Math.sin(angle) * velocity - 3,
+          gravity: 0.16,
+          size: Math.random() * 14 + 10,
+          symbol: symbols[Math.floor(Math.random() * symbols.length)],
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 1,
+          rotation: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 8
+        });
+      }
+
+      function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+
+        pieces.forEach(p => {
+          if (p.alpha <= 0) return;
+          alive = true;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += p.gravity;
+          p.alpha -= 0.016;
+          p.rotation += p.vRot;
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rotation * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.font = `${p.size}px serif`;
+          ctx.fillText(p.symbol, -p.size / 2, p.size / 2);
+          ctx.restore();
+        });
+
+        if (alive) {
+          requestAnimationFrame(frame);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      frame();
+    }
+
+    // Iniciar al cargar el documento
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
